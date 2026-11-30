@@ -2060,7 +2060,14 @@ $('saveAllSound').onclick = () => saveSounds(true);
   window.bvElectron.onOpenFiles(async function(list){
     try {
       if (typeof bvPlayerReady !== 'undefined') await bvPlayerReady;
-      var files = list.map(function(f){ return new File([f.data], f.name, {type: f.type}); });
+      var files = [];
+      for (var i = 0; i < list.length; i++) {
+        var f = list[i];
+        try {
+          var blob = f.url ? await (await fetch(f.url)).blob() : new Blob([f.data], {type: f.type});
+          files.push(new File([blob], f.name, {type: f.type}));
+        } catch (err) { console.warn('파일 읽기 실패:', f.name, err); }
+      }
       if (files.length) await addFiles(files);
     } catch (error) {
       console.error('파일 열기 오류:', error);

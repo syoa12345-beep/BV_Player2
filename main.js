@@ -8,8 +8,10 @@ protocol.registerSchemesAsPrivileged([
 ]);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
-const AUDIO = /\.(mp3|wav|flac|m4a|aac|ogg|opus)$/i;
-const MIME = { mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/opus' };
+const AUDIO = /\.(mp3|wav|flac|m4a|aac|ogg|opus|mp4|webm|mov|mkv)$/i;
+const MIME = { mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/opus', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska' };
+const tokens = new Map();
+let tokenSeq = 0;
 const APP_DIR = path.join(__dirname, 'app');
 
 let win = null;
@@ -27,8 +29,10 @@ function deliver(paths) {
   for (const p of paths) {
     try {
       const ext = path.extname(p).slice(1).toLowerCase();
-      list.push({ name: path.basename(p), type: MIME[ext] || 'audio/mpeg', data: fs.readFileSync(p) });
-    } catch (e) { console.error('파일 읽기 실패:', p, e); }
+      const token = String(++tokenSeq);
+      tokens.set(token, p);
+      list.push({ name: path.basename(p), type: MIME[ext] || 'application/octet-stream', url: 'app://bv/__local/' + token });
+    } catch (e) { console.error('파일 처리 실패:', p, e); }
   }
   if (list.length) win.webContents.send('open-files', list);
 }
@@ -64,6 +68,11 @@ if (!app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(null);
     protocol.handle('app', (req) => {
       let p = decodeURIComponent(new URL(req.url).pathname);
+      if (p.startsWith('/__local/')) {
+        const file = tokens.get(p.slice(9));
+        if (!file) return new Response('not found', { status: 404 });
+        return net.fetch(pathToFileURL(file).toString(), { headers: req.headers });
+      }
       if (p === '/' || p === '') p = '/index.html';
       const full = path.normalize(path.join(APP_DIR, p));
       if (!full.startsWith(APP_DIR)) return new Response('forbidden', { status: 403 });
