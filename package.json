@@ -1,12 +1,13 @@
 {
   "name": "bv-mv-player",
   "version": "1.0.0",
-  "description": "BV MV Player",
+  "description": "BV MV Player - BV Korea 음악/영상 플레이어 (Windows)",
   "main": "main.js",
   "author": "BV Korea",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win --x64 --publish never"
+    "dist": "electron-builder --win --x64 --publish never",
+    "release": "electron-builder --win --x64 --publish always"
   },
   "devDependencies": {
     "electron": "^45.5.0",
@@ -22,6 +23,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "updater.js",
       "app/**/*",
       "build/icon.png"
     ],
@@ -68,6 +70,22 @@
         "icon": "build/icon.ico",
         "role": "Editor"
       }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "syoa12345-beep",
+        "repo": "BV_Player2",
+        "releaseType": "release"
+      }
     ]
+  },
+  "homepage": "https://syoa12345-beep.github.io/BV_Player2/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/syoa12345-beep/BV_Player2.git"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   }
 }

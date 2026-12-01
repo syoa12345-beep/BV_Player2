@@ -2,6 +2,7 @@ const { app, BrowserWindow, protocol, net, ipcMain, Menu } = require('electron')
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+const { setupUpdater } = require('./updater');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }
@@ -80,6 +81,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     pending = audioArgs(process.argv);
     createWindow();
+    setupUpdater(() => win);
   });
 
   app.on('window-all-closed', () => app.quit());

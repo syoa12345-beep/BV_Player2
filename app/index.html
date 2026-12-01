@@ -1381,7 +1381,8 @@ function render(){
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-async function addFiles(files){
+async function addFiles(files, opts){
+ opts = opts || {};  // opts.play = true: 탐색기에서 연 파일 → 추가한 곡을 바로 재생
  if(!files || !files.length || !activeAlbumId) return;
  const inputList = [...files];
  const curAlb = albums.find(a => a.id === activeAlbumId);
@@ -1411,8 +1412,13 @@ async function addFiles(files){
  const baseOrder = playlist.length ? Math.max(...playlist.map(t => t.order ?? 0)) + 1 : 0;
  const hadNoTracks = current < 0;
 
+ let playIdx = -1, addedCount = 0;
  for(let idx = 0; idx < mediaFilesToAdd.length; idx++){
   const f = mediaFilesToAdd[idx];
+  if(opts.play){  // 이미 목록에 있는 같은 파일이면 다시 추가하지 않고 그 곡을 재생
+   const ex = playlist.findIndex(t => t.name === f.name && t.size === f.size);
+   if(ex >= 0){ if(playIdx < 0) playIdx = ex; continue; }
+  }
   const isVid = f.type.startsWith('video/') || VIDEO_EXT_RE.test(f.name);
   const trackObj = {
    id: 'tr_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9),
@@ -1427,12 +1433,17 @@ async function addFiles(files){
   };
   playlist.push(trackObj);
   await dbPutTrack(trackObj);
+  addedCount++;
+  if(opts.play && playIdx < 0) playIdx = playlist.length - 1;
  }
 
  await renderAlbumTabs();
  render();
- $('saveStatus').textContent = `✓ ${mediaFilesToAdd.length}곡 추가됨 (총 ${playlist.length}곡)`;
- if(hadNoTracks && playlist.length){
+ $('saveStatus').textContent = addedCount ? `✓ ${addedCount}곡 추가됨 (총 ${playlist.length}곡)` : `▶ 이미 목록에 있는 곡을 재생합니다`;
+ if(opts.play && playIdx >= 0){
+  playAt(playIdx);
+  switchMobileTab('viewPlayer');
+ } else if(hadNoTracks && playlist.length){
   playAt(0);
   switchMobileTab('viewPlayer');
  } else {
@@ -2043,7 +2054,7 @@ $('saveAllSound').onclick = () => saveSounds(true);
         try { incomingFiles.push(await handle.getFile()); }
         catch (fileError) { console.warn('파일을 열 수 없습니다:', fileError); }
       }
-      if (incomingFiles.length) await addFiles(incomingFiles);
+      if (incomingFiles.length) await addFiles(incomingFiles, { play: true });
     } catch (error) {
       console.error('Windows 파일 연결 처리 오류:', error);
       const status = document.getElementById('saveStatus');
@@ -2068,7 +2079,7 @@ $('saveAllSound').onclick = () => saveSounds(true);
           files.push(new File([blob], f.name, {type: f.type}));
         } catch (err) { console.warn('파일 읽기 실패:', f.name, err); }
       }
-      if (files.length) await addFiles(files);
+      if (files.length) await addFiles(files, { play: true });
     } catch (error) {
       console.error('파일 열기 오류:', error);
       var status = document.getElementById('saveStatus');

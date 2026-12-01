@@ -1,0 +1,33 @@
+name: Release Windows Installer
+# main 에 파일을 올리면 자동으로: 버전 올리기 -> 설치 파일 빌드 -> GitHub 릴리스에 올리기
+# 이미 설치된 BV MV Player 는 다음에 켤 때 이 릴리스를 확인해 스스로 업데이트합니다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '*.md'
+      - '*.txt'
+      - '*.bat'
+      - 'index.html'
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: 버전 자동 증가 (1.0.실행번호)
+        shell: bash
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+      - name: 빌드하고 릴리스에 올리기
+        run: npx electron-builder --win --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
