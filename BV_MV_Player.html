@@ -446,7 +446,7 @@ input[type=range]{
         </svg>
       </div>
       <div style="min-width:0">
-        <h1>BV MV Player</h1>
+        <h1>BV MV Player <span id="appVer" style="font-size:.5em;font-weight:600;opacity:.65;margin-left:6px"></span></h1>
         <div class="status-pill" id="saveStatus">기억 앨범 불러오는 중…</div>
       </div>
     </div>
@@ -2089,5 +2089,6 @@ $('saveAllSound').onclick = () => saveSounds(true);
   });
 })();
 </script>
+<script>(function(){try{var m=navigator.userAgent.match(/(?:bv-mv-player|BV ?MV ?Player)\/([\d.]+)/i);var e=document.getElementById('appVer');if(m&&e)e.textContent='Ver.'+m[1];}catch(_){}})();</script>
 </body>
 </html>
