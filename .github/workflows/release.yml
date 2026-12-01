@@ -27,12 +27,15 @@ jobs:
       - name: 버전 자동 증가 (1.0.실행번호)
         shell: bash
         run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
-      - name: 릴리스 태그 만들기
-        shell: bash
-        run: |
-          git tag "v1.0.${{ github.run_number }}"
-          git push origin "v1.0.${{ github.run_number }}"
-      - name: 빌드하고 릴리스에 올리기
-        run: npx electron-builder --win --x64 --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 설치 파일 빌드
+        run: npx electron-builder --win --x64 --publish never
+      - name: 릴리스에 한 번에 올리기 (설치 파일 + 업데이트 정보)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: BV MV Player 1.0.${{ github.run_number }}
+          make_latest: true
+          files: |
+            dist/BV_MV_Player_Setup.exe
+            dist/BV_MV_Player_Setup.exe.blockmap
+            dist/latest.yml
