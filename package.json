@@ -24,6 +24,7 @@
       "main.js",
       "preload.js",
       "updater.js",
+      "BV_MV_Player.html",
       "app/**/*",
       "build/icon.png"
     ],

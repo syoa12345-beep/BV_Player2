@@ -22,7 +22,7 @@ Windows 설정 → 앱 → 설치된 앱 → BV MV Player
 
 ## 개발자 (업데이트 올리는 법)
 
-1. 이 저장소에서 고칠 파일(주로 `app/index.html`)을 올리고 Commit 합니다.
+1. 기능을 고친 **`BV_MV_Player.html` 파일 하나**를 이 저장소 첫 화면에 끌어다 놓고 Commit 합니다. (같은 이름이면 덮어씁니다)
 2. 자동으로 GitHub Actions 가 시작되어 버전을 올리고(1.0.실행번호) 설치 파일을 만들어 **Releases** 에 올립니다. (약 3~5분)
 3. 사용자 앱이 다음에 켜질 때 스스로 업데이트합니다.
 
@@ -31,14 +31,15 @@ Windows 설정 → 앱 → 설치된 앱 → BV MV Player
 ## 구조
 
 ```
-app/                화면 (플레이어 본체, 이 안의 index.html 을 고치면 됨)
+BV_MV_Player.html   플레이어 본체 (기능을 고칠 때 이 파일 하나만 올리면 됨)
+app/                아이콘 등
 build/              아이콘, 설치 프로그램 설정
 main.js             앱 실행 · 파일 열기
 updater.js          자동 업데이트
 preload.js          화면과 앱 연결
 package.json        앱 정보 · 빌드 설정
 .github/workflows/  릴리스 자동 빌드
-index.html          다운로드 안내 페이지 (GitHub Pages)
+index.html          다운로드 안내 페이지 (GitHub Pages, 플레이어와 별개)
 BV_MV_Player_setup.bat  설치 · 업데이트용 배치 파일
 ```
 

@@ -13,7 +13,8 @@ const AUDIO = /\.(mp3|wav|flac|m4a|aac|ogg|opus|mp4|webm|mov|mkv)$/i;
 const MIME = { mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/opus', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska' };
 const tokens = new Map();
 let tokenSeq = 0;
-const APP_DIR = path.join(__dirname, 'app');
+const APP_DIR = path.join(__dirname, 'app');  // 아이콘 등
+const PLAYER_HTML = path.join(__dirname, 'BV_MV_Player.html');  // 플레이어 본체 (기능을 고칠 때 이 파일 하나만 바꿈)
 
 let win = null;
 let rendererReady = false;
@@ -74,7 +75,7 @@ if (!app.requestSingleInstanceLock()) {
         if (!file) return new Response('not found', { status: 404 });
         return net.fetch(pathToFileURL(file).toString(), { headers: req.headers });
       }
-      if (p === '/' || p === '') p = '/index.html';
+      if (p === '/' || p === '' || p === '/index.html') return net.fetch(pathToFileURL(PLAYER_HTML).toString());
       const full = path.normalize(path.join(APP_DIR, p));
       if (!full.startsWith(APP_DIR)) return new Response('forbidden', { status: 403 });
       return net.fetch(pathToFileURL(full).toString());
