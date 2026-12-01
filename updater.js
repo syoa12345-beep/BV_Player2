@@ -1,8 +1,19 @@
 // BV MV Player 자동 업데이트 (GitHub 릴리스에서 새 버전을 받아 설치)
 // 설치된 앱을 켤 때와 4시간마다 확인하고, 받아 두었다가 "지금 업데이트"를 누르거나 앱을 끌 때 설치됩니다.
-const { app, dialog } = require('electron');
+const { app, dialog, ipcMain } = require('electron');
 
 function setupUpdater(getWindow) {
+  // 화면의 'Ver.' 버튼(수동 업데이트 확인)이 부르는 창구
+  ipcMain.handle('check-update', async () => {
+    if (!app.isPackaged) return { state: 'dev' };
+    try {
+      const { autoUpdater } = require('electron-updater');
+      const r = await autoUpdater.checkForUpdates();
+      const v = r && r.updateInfo && r.updateInfo.version;
+      if (r && r.downloadPromise) return { state: 'downloading', version: v };
+      return { state: 'latest', version: v };
+    } catch (e) { return { state: 'error', message: e && e.message }; }
+  });
   if (!app.isPackaged) return; // 개발 중(npm start)에는 건너뜀
   let autoUpdater;
   try { ({ autoUpdater } = require('electron-updater')); } catch (e) { console.error('업데이트 모듈 없음', e); return; }

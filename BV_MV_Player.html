@@ -446,7 +446,7 @@ input[type=range]{
         </svg>
       </div>
       <div style="min-width:0">
-        <h1>BV MV Player <span id="appVer" style="font-size:.5em;font-weight:600;opacity:.65;margin-left:6px"></span></h1>
+        <h1>BV MV Player <span id="appVer" title="클릭하면 업데이트를 확인합니다" style="font-size:.5em;font-weight:600;opacity:.65;margin-left:6px"></span></h1>
         <div class="status-pill" id="saveStatus">기억 앨범 불러오는 중…</div>
       </div>
     </div>
@@ -2089,6 +2089,11 @@ $('saveAllSound').onclick = () => saveSounds(true);
   });
 })();
 </script>
-<script>(function(){try{var m=navigator.userAgent.match(/(?:bv-mv-player|BV ?MV ?Player)\/([\d.]+)/i);var e=document.getElementById('appVer');if(m&&e)e.textContent='Ver.'+m[1];}catch(_){}})();</script>
+<script>(function(){try{var m=navigator.userAgent.match(/(?:bv-mv-player|BV ?MV ?Player)\/([\d.]+)/i);var e=document.getElementById('appVer');if(m&&e){var base='Ver.'+m[1];e.textContent=base;
+ if(window.bvElectron&&window.bvElectron.checkUpdate){e.style.cursor='pointer';e.style.textDecoration='underline';
+  e.addEventListener('click',async function(){e.textContent=base+' · 확인 중…';
+   var r=await window.bvElectron.checkUpdate();
+   e.textContent=r.state==='latest'?base+' · 최신 버전입니다':r.state==='downloading'?base+' · 새 버전 '+(r.version||'')+' 받는 중…':r.state==='dev'?base+' · 설치된 앱에서만 확인돼요':base+' · 확인 실패';
+   setTimeout(function(){e.textContent=base;},5000);});}}}catch(_){}})();</script>
 </body>
 </html>
