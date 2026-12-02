@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "../BV_MV_Player.html",
   "name": "BV MV Player",
   "short_name": "BV MV Player",
   "description": "BV Korea mobile music and video player",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "../BV_MV_Player.html",
+  "scope": "../",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0b0d16",
