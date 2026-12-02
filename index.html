@@ -25,6 +25,11 @@ small{display:block;margin-top:18px;color:#7f89a3;line-height:1.6}
 </style>
 </head>
 <body>
+<div id="inapp" style="display:none;max-width:520px;margin:0 auto 14px;padding:14px;border-radius:14px;background:#3a1f2b;border:1px solid #ff4d6d;color:#ffd6de;font-size:15px;line-height:1.6;text-align:left">
+  <b>지금은 카카오톡/앱 안의 작은 브라우저예요.</b> 여기서는 설치 메뉴(⋮)가 없어요.<br>
+  아래 버튼으로 <b>크롬(기본 브라우저)</b>에서 다시 열어 주세요.
+  <div style="display:flex;gap:8px;margin-top:10px"><button id="oc" style="flex:1;padding:12px;border:0;border-radius:10px;font-weight:700;background:#ff4d6d;color:#fff">크롬으로 열기</button><button id="cp" style="flex:1;padding:12px;border:0;border-radius:10px;font-weight:700;background:#283250;color:#fff">주소 복사</button></div>
+</div>
 <div class="card">
   <img src="app/icon-512.png" alt="BV MV Player">
   <h1>BV MV Player</h1>
@@ -51,6 +56,18 @@ document.getElementById('mi').onclick=async()=>{
   h.innerHTML=ios?'<b>아이폰/아이패드</b><br>사파리에서 아래 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르세요.'
    :'<b>안드로이드</b><br>크롬 오른쪽 위 <b>메뉴(⋮)</b> → <b>앱 설치</b>(또는 홈 화면에 추가)를 누르세요.<br><b>PC(크롬/엣지)</b><br>주소창 오른쪽의 <b>설치 아이콘</b>을 누르세요.';
 };
+(function(){
+  const ua=navigator.userAgent,inapp=/KAKAOTALK|NAVER\(inapp|FBAN|FBAV|Instagram|Line\/|DaumApps|; wv\)/i.test(ua);
+  if(!inapp) return;
+  document.getElementById('inapp').style.display='block';
+  const url=location.href.split('#')[0];
+  document.getElementById('oc').onclick=()=>{
+    if(/KAKAOTALK/i.test(ua)) location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);
+    else if(/android/i.test(ua)) location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
+    else alert('오른쪽 위 메뉴에서 "Safari로 열기"를 눌러 주세요.');
+  };
+  document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);alert('주소를 복사했어요. 크롬을 열고 주소창에 붙여넣기 하세요.');}catch(e){prompt('이 주소를 복사해서 크롬에 붙여넣으세요',url);}};
+})();
 </script>
 </body>
 </html>
