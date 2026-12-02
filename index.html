@@ -16,8 +16,8 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
 img{width:96px;height:96px;border-radius:22px}
 h1{margin:16px 0 6px;font-size:26px}
 p.sub{margin:0 0 24px;color:#9ba5bd}
-a.btn{display:block;padding:16px;border-radius:14px;font-size:18px;font-weight:700;text-decoration:none;color:#0b0d16;background:linear-gradient(90deg,#a78bfa,#00f2fe)}
-a.mob{display:block;margin-top:12px;padding:16px;border-radius:14px;font-size:18px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(90deg,#ff4d6d,#ff8a3d);border:0;width:100%;cursor:pointer;font-family:inherit}
+a.btn{display:block;padding:22px 16px;min-height:68px;border-radius:16px;font-size:21px;font-weight:700;text-decoration:none;color:#0b0d16;background:linear-gradient(90deg,#a78bfa,#00f2fe)}
+a.mob{display:block;margin-top:12px;padding:26px 16px;min-height:76px;border-radius:18px;font-size:24px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(90deg,#ff4d6d,#ff8a3d);border:0;width:100%;cursor:pointer;font-family:inherit}
 #mhelp{display:none;margin-top:12px;padding:14px;border-radius:12px;background:#1a2140;color:#cfd6ea;text-align:left;font-size:14px;line-height:1.7}
 a.web{display:block;margin-top:12px;padding:13px;border-radius:14px;border:1px solid #283250;color:#cfd6ea;text-decoration:none}
 ol{text-align:left;margin:26px 0 0;padding-left:22px;color:#cfd6ea;line-height:1.8;font-size:15px}
@@ -68,6 +68,11 @@ document.getElementById('mi').onclick=async()=>{
     else alert('오른쪽 위 메뉴에서 "Safari로 열기"를 눌러 주세요.');
   };
   document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);alert('주소를 복사했어요. 크롬을 열고 주소창에 붙여넣기 하세요.');}catch(e){prompt('이 주소를 복사해서 크롬에 붙여넣으세요',url);}};
+})();
+(function(){ // 폰/태블릿이면 설치 버튼을 맨 위로
+  if(!/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)) return;
+  const mi=document.getElementById('mi'),mh=document.getElementById('mhelp'),w=document.querySelector('a.btn');
+  mi.style.marginTop='0'; mi.style.marginBottom='12px'; w.parentNode.insertBefore(mi,w); w.parentNode.insertBefore(mh,w);
 })();
 </script>
 </body>
