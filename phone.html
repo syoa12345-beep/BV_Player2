@@ -72,10 +72,17 @@ let dp=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;msg.textContent='';});
 addEventListener('appinstalled',()=>{ib.textContent='설치 완료! 홈 화면을 확인하세요';ib.classList.add('done');});
 if(standalone){ib.textContent='이미 설치되어 있어요';ib.classList.add('done');}
+function showMsg(h){msg.style.cssText='margin-top:14px;padding:16px;border-radius:14px;background:#1a2140;border:1px solid #4b5fd0;color:#fff;font-size:17px;line-height:1.7;text-align:left';msg.innerHTML=h;msg.scrollIntoView({block:'center',behavior:'smooth'});}
 ib.onclick=async()=>{
   if(dp){dp.prompt();await dp.userChoice;dp=null;return;}
-  msg.innerHTML=ios?'아래 <b>아이폰 방법</b>대로 공유 버튼에서 "홈 화면에 추가"를 눌러 주세요.'
-    :'이 화면에서 바로 설치가 안 되는 상태예요. 크롬 오른쪽 위 <b>⋮ → 앱 설치</b>를 눌러 주세요.';
+  if(ios){showMsg('아이폰은 <b>사파리</b>에서 아래 <b>공유 버튼(□↑) → 홈 화면에 추가</b>를 눌러 주세요.');return;}
+  if(/android/i.test(ua) && !/[?&]c=1/.test(location.search)){
+    // 크롬 앱에서 다시 열기 (브라우저 선택창이 뜨면 크롬을 고르세요)
+    location.href='intent://'+location.host+location.pathname+'?c=1#Intent;scheme=https;package=com.android.chrome;end';
+    setTimeout(()=>showMsg('크롬이 열리지 않으면 오른쪽 위 <b>⋮ → 브라우저에서 열기</b>를 눌러 크롬으로 열어 주세요.'),1500);
+    return;
+  }
+  showMsg('이 화면에서는 바로 설치창이 뜨지 않아요.<br><b>크롬 오른쪽 위 ⋮ → 앱 설치</b>(또는 홈 화면에 추가)를 눌러 주세요.');
 };
 if(/KAKAOTALK|NAVER\(inapp|FBAN|FBAV|Instagram|Line\/|DaumApps|; wv\)/i.test(ua)||/YouTube|GSA\//i.test(ua)){
   document.getElementById('inapp').style.display='block';
