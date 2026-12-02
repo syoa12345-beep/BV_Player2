@@ -10,6 +10,11 @@ on:
       - '*.txt'
       - '*.bat'
       - 'index.html'
+      - 'phone.html'
+      - 'sw.js'
+      - 'app/manifest.webmanifest'
+      - 'app/index.html'
+      - '.github/workflows/release.yml'
       - 'android-signing/**'
       - '.github/workflows/android.yml'
 permissions:
