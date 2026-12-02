@@ -45,7 +45,7 @@ ol{text-align:left;margin:0;padding-left:22px;color:#cfd6ea;line-height:1.9;font
   <ol>
     <li>위의 <b>앱 설치하기</b> 버튼을 누릅니다.</li>
     <li>"설치" 창이 뜨면 <b>설치</b>를 누릅니다.</li>
-    <li>버튼이 안 먹으면 크롬 오른쪽 위 <b>⋮ → 앱 설치</b>(또는 홈 화면에 추가)를 누릅니다.</li>
+    <li>버튼이 안 먹으면 크롬 오른쪽 위 <b>⋮ → 설치 및 바로가기 만들기</b>를 누르고, 창이 뜨면 <b>설치</b>를 누릅니다.</li>
     <li>홈 화면의 <b>BV MV Player</b> 아이콘으로 실행합니다.</li>
   </ol>
 
@@ -82,7 +82,7 @@ ib.onclick=async()=>{
     setTimeout(()=>showMsg('크롬이 열리지 않으면 오른쪽 위 <b>⋮ → 브라우저에서 열기</b>를 눌러 크롬으로 열어 주세요.'),1500);
     return;
   }
-  showMsg('이 화면에서는 바로 설치창이 뜨지 않아요.<br><b>크롬 오른쪽 위 ⋮ → 앱 설치</b>(또는 홈 화면에 추가)를 눌러 주세요.');
+  showMsg('이 화면에서는 바로 설치창이 뜨지 않아요.<br><b>크롬 오른쪽 위 ⋮ → 설치 및 바로가기 만들기</b>를 누르고, 창이 뜨면 <b>설치</b>를 눌러 주세요.');
 };
 if(/KAKAOTALK|NAVER\(inapp|FBAN|FBAV|Instagram|Line\/|DaumApps|; wv\)/i.test(ua)||/YouTube|GSA\//i.test(ua)){
   document.getElementById('inapp').style.display='block';
