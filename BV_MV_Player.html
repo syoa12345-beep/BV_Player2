@@ -2228,14 +2228,14 @@ $('saveAllSound').onclick = () => saveSounds(true);
 <script>(function(){try{ /* 웹/스마트폰판: 설치 파일 번호가 없으므로 '올라간 날짜·시각'을 Ver.로 표시 */
  var e=document.getElementById('appVer'); if(!e||e.textContent||!/^https?:$/.test(location.protocol)) return;
  var fmt=function(h){var d=new Date(h); if(isNaN(d)) return ''; var p=function(n){return ('0'+n).slice(-2)};
-  return 'Ver.'+d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());};
- var cur='';
+  return {s:'Ver.'+p(d.getMonth()+1)+'.'+p(d.getDate()), l:p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())};};
+ var cur=null;
  var get=function(){return fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){return fmt(r.headers.get('last-modified'));}).catch(function(){return '';});};
- get().then(function(v){ if(v){cur=v; e.textContent=v;} });
+ get().then(function(v){ if(v){cur=v; e.textContent=v.s;} });
  e.style.cursor='pointer'; e.style.textDecoration='underline';
- e.addEventListener('click',function(){var old=e.textContent; e.textContent=(cur||'Ver.')+' · 확인 중…';
-  get().then(function(v){ if(v&&cur&&v!==cur){ e.textContent='새 버전이 있어요 · 다시 불러오는 중…'; setTimeout(function(){location.reload();},600); }
-   else { e.textContent=(cur||old)+' · 최신 버전입니다'; setTimeout(function(){e.textContent=cur||old;},3000); } });});
+ e.addEventListener('click',function(){e.textContent='확인 중…';
+  get().then(function(v){ if(v&&cur&&v.l!==cur.l){ e.textContent='새 버전! 불러오는 중…'; setTimeout(function(){location.reload();},600); }
+   else { e.textContent=(cur?cur.l:'')+' · 최신'; setTimeout(function(){e.textContent=cur?cur.s:'';},3000); } });});
 }catch(_){}})();</script>
 </body>
 </html>
