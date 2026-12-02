@@ -52,6 +52,16 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').cat
   const mi=document.getElementById('mi'),w=document.querySelector('a.btn');
   mi.style.marginTop='0'; mi.style.marginBottom='12px'; w.parentNode.insertBefore(mi,w);
 })();
+(function(){ // 안드로이드: 누르면 크롬(브라우저 선택창)으로 설치 안내 페이지를 연다. 안 열리면 이 화면에서 그대로 이동
+  const mi=document.getElementById('mi');
+  if(!/android/i.test(navigator.userAgent)) return;
+  mi.addEventListener('click',e=>{
+    e.preventDefault();
+    const base=location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'');
+    location.href='intent://'+base.replace(/^https?:\/\//,'')+'phone.html?c=1#Intent;scheme=https;package=com.android.chrome;end';
+    setTimeout(()=>{ if(document.visibilityState==='visible') location.href='phone.html?c=1'; },1500);
+  });
+})();
 </script>
 </body>
 </html>
