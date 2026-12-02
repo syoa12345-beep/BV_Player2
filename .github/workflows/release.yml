@@ -10,6 +10,8 @@ on:
       - '*.txt'
       - '*.bat'
       - 'index.html'
+      - 'android-signing/**'
+      - '.github/workflows/android.yml'
 permissions:
   contents: write
 concurrency:
