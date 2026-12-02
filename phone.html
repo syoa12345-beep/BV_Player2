@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BV MV Player 스마트폰 설치</title>
+<link rel="icon" href="app/icon-192.png">
+<link rel="manifest" href="app/manifest.webmanifest">
+<meta name="theme-color" content="#0b0d16">
+<link rel="apple-touch-icon" href="app/icon-180.png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;background:#090b13;color:#eef1fa;font-family:"Malgun Gothic",system-ui,sans-serif;padding:20px}
+.card{width:100%;max-width:520px;background:#131829;border:1px solid #283250;border-radius:20px;padding:28px 22px;text-align:center;align-self:flex-start}
+img{width:84px;height:84px;border-radius:20px}
+h1{margin:14px 0 4px;font-size:25px}
+p.sub{margin:0 0 20px;color:#9ba5bd}
+button.big{display:block;width:100%;padding:26px 16px;min-height:76px;border:0;border-radius:18px;font-size:24px;font-weight:700;color:#fff;background:linear-gradient(90deg,#ff4d6d,#ff8a3d);cursor:pointer;font-family:inherit}
+button.big.done{background:#2a8a55}
+a.back{display:block;margin-top:14px;padding:13px;border-radius:14px;border:1px solid #283250;color:#cfd6ea;text-decoration:none}
+.warn{display:none;margin-bottom:16px;padding:14px;border-radius:14px;background:#3a1f2b;border:1px solid #ff4d6d;color:#ffd6de;font-size:15px;line-height:1.6;text-align:left}
+.warn .row{display:flex;gap:8px;margin-top:10px}
+.warn button{flex:1;padding:14px;border:0;border-radius:10px;font-weight:700;font-size:16px;color:#fff;font-family:inherit}
+h2{margin:26px 0 8px;font-size:18px;text-align:left}
+ol{text-align:left;margin:0;padding-left:22px;color:#cfd6ea;line-height:1.9;font-size:16px}
+.note{margin-top:20px;color:#7f89a3;font-size:14px;line-height:1.6;text-align:left}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="app/icon-512.png" alt="BV MV Player">
+  <h1>스마트폰 / 태블릿 설치</h1>
+  <p class="sub">홈 화면에 앱처럼 설치해서 바로 감상하세요</p>
+
+  <div class="warn" id="inapp">
+    <b>지금은 유튜브·카카오톡 같은 앱 안의 작은 화면이에요.</b> 여기서는 설치가 안 돼요.<br>아래 버튼으로 크롬(기본 브라우저)에서 다시 열어 주세요.
+    <div class="row"><button id="oc" style="background:#ff4d6d">크롬으로 열기</button><button id="cp" style="background:#283250">주소 복사</button></div>
+  </div>
+
+  <button class="big" id="ib">앱 설치하기</button>
+  <div id="msg" class="note" style="text-align:center;margin-top:12px"></div>
+
+  <h2>📱 안드로이드 (크롬)</h2>
+  <ol>
+    <li>위의 <b>앱 설치하기</b> 버튼을 누릅니다.</li>
+    <li>"설치" 창이 뜨면 <b>설치</b>를 누릅니다.</li>
+    <li>버튼이 안 먹으면 크롬 오른쪽 위 <b>⋮ → 앱 설치</b>(또는 홈 화면에 추가)를 누릅니다.</li>
+    <li>홈 화면의 <b>BV MV Player</b> 아이콘으로 실행합니다.</li>
+  </ol>
+
+  <h2>🍎 아이폰 / 아이패드 (사파리)</h2>
+  <ol>
+    <li>반드시 <b>사파리</b>로 이 페이지를 엽니다.</li>
+    <li>아래쪽 <b>공유 버튼(□↑)</b>을 누릅니다.</li>
+    <li><b>홈 화면에 추가</b> → <b>추가</b>를 누릅니다.</li>
+  </ol>
+
+  <div class="note">
+    · 유튜브·카카오톡·문자 안에서 링크를 눌러 열었다면, 오른쪽 위 <b>⋮ → 브라우저에서 열기</b>로 크롬에서 열어 주세요.<br>
+    · 예전에 설치한 앱이 있으면 지우고 다시 설치해 주세요.<br>
+    · 곡과 목록은 폰 안에만 저장돼요.
+  </div>
+  <a class="back" href="./">← 처음 화면으로</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const ua=navigator.userAgent, url=location.href.split('#')[0];
+const msg=document.getElementById('msg'), ib=document.getElementById('ib');
+const ios=/iphone|ipad|ipod/i.test(ua), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let dp=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;msg.textContent='';});
+addEventListener('appinstalled',()=>{ib.textContent='설치 완료! 홈 화면을 확인하세요';ib.classList.add('done');});
+if(standalone){ib.textContent='이미 설치되어 있어요';ib.classList.add('done');}
+ib.onclick=async()=>{
+  if(dp){dp.prompt();await dp.userChoice;dp=null;return;}
+  msg.innerHTML=ios?'아래 <b>아이폰 방법</b>대로 공유 버튼에서 "홈 화면에 추가"를 눌러 주세요.'
+    :'이 화면에서 바로 설치가 안 되는 상태예요. 크롬 오른쪽 위 <b>⋮ → 앱 설치</b>를 눌러 주세요.';
+};
+if(/KAKAOTALK|NAVER\(inapp|FBAN|FBAV|Instagram|Line\/|DaumApps|; wv\)/i.test(ua)||/YouTube|GSA\//i.test(ua)){
+  document.getElementById('inapp').style.display='block';
+}
+document.getElementById('oc').onclick=()=>{
+  if(/KAKAOTALK/i.test(ua)) location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);
+  else if(/android/i.test(ua)) location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
+  else alert('오른쪽 위 메뉴에서 "Safari로 열기"를 눌러 주세요.');
+};
+document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);alert('주소를 복사했어요. 크롬을 열고 주소창에 붙여넣기 하세요.');}catch(e){prompt('이 주소를 복사해서 크롬에 붙여넣으세요',url);}};
+</script>
+</body>
+</html>

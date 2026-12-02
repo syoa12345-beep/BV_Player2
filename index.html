@@ -35,8 +35,7 @@ small{display:block;margin-top:18px;color:#7f89a3;line-height:1.6}
   <h1>BV MV Player</h1>
   <p class="sub">높은 음질로 좋은 음악 감상 · 스마트폰 / PC 설치</p>
   <a class="btn" href="https://github.com/syoa12345-beep/BV_Player2/releases/latest/download/BV_MV_Player_Setup.exe">Windows용 다운로드 (.exe)</a>
-  <button class="mob" id="mi">스마트폰 / 태블릿에 설치</button>
-  <div id="mhelp"></div>
+  <a class="mob" id="mi" href="phone.html">스마트폰 / 태블릿에 설치</a>
   <a class="web" href="BV_MV_Player.html">설치 없이 웹에서 바로 사용하기</a>
   <ol>
     <li>위 버튼으로 <b>BV_MV_Player_Setup.exe</b>를 내려받습니다.</li>
@@ -48,31 +47,10 @@ small{display:block;margin-top:18px;color:#7f89a3;line-height:1.6}
 </div>
 <script>
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-let dp=null; addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;});
-document.getElementById('mi').onclick=async()=>{
-  if(dp){dp.prompt();await dp.userChoice;dp=null;return;}
-  const h=document.getElementById('mhelp'),ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  h.style.display='block';
-  const cu='intent://'+location.href.split('#')[0].replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
-  h.innerHTML=ios?'<b>아이폰/아이패드</b><br>사파리에서 아래 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르세요.'
-   :'<a href="'+cu+'" style="display:block;margin-bottom:10px;padding:12px;border-radius:10px;background:#3ddc84;color:#06210f;font-weight:700;text-align:center;text-decoration:none">크롬에서 열어 설치하기 (안드로이드)</a><b>안드로이드</b><br>크롬 오른쪽 위 <b>메뉴(⋮)</b> → <b>앱 설치</b>(또는 홈 화면에 추가)를 누르세요.<br><b>PC(크롬/엣지)</b><br>주소창 오른쪽의 <b>설치 아이콘</b>을 누르세요.';
-};
-(function(){
-  const ua=navigator.userAgent,inapp=/KAKAOTALK|NAVER\(inapp|FBAN|FBAV|Instagram|Line\/|DaumApps|; wv\)/i.test(ua);
-  if(!inapp) return;
-  document.getElementById('inapp').style.display='block';
-  const url=location.href.split('#')[0];
-  document.getElementById('oc').onclick=()=>{
-    if(/KAKAOTALK/i.test(ua)) location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);
-    else if(/android/i.test(ua)) location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
-    else alert('오른쪽 위 메뉴에서 "Safari로 열기"를 눌러 주세요.');
-  };
-  document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);alert('주소를 복사했어요. 크롬을 열고 주소창에 붙여넣기 하세요.');}catch(e){prompt('이 주소를 복사해서 크롬에 붙여넣으세요',url);}};
-})();
 (function(){ // 폰/태블릿이면 설치 버튼을 맨 위로
   if(!/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)) return;
-  const mi=document.getElementById('mi'),mh=document.getElementById('mhelp'),w=document.querySelector('a.btn');
-  mi.style.marginTop='0'; mi.style.marginBottom='12px'; w.parentNode.insertBefore(mi,w); w.parentNode.insertBefore(mh,w);
+  const mi=document.getElementById('mi'),w=document.querySelector('a.btn');
+  mi.style.marginTop='0'; mi.style.marginBottom='12px'; w.parentNode.insertBefore(mi,w);
 })();
 </script>
 </body>
