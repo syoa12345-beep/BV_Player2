@@ -2225,5 +2225,17 @@ $('saveAllSound').onclick = () => saveSounds(true);
    var r=await window.bvElectron.checkUpdate();
    e.textContent=r.state==='latest'?base+' · 최신 버전입니다':r.state==='downloading'?base+' · 새 버전 '+(r.version||'')+' 받는 중…':r.state==='dev'?base+' · 설치된 앱에서만 확인돼요':base+' · 확인 실패';
    setTimeout(function(){e.textContent=base;},5000);});}}}catch(_){}})();</script>
+<script>(function(){try{ /* 웹/스마트폰판: 설치 파일 번호가 없으므로 '올라간 날짜·시각'을 Ver.로 표시 */
+ var e=document.getElementById('appVer'); if(!e||e.textContent||!/^https?:$/.test(location.protocol)) return;
+ var fmt=function(h){var d=new Date(h); if(isNaN(d)) return ''; var p=function(n){return ('0'+n).slice(-2)};
+  return 'Ver.'+d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());};
+ var cur='';
+ var get=function(){return fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){return fmt(r.headers.get('last-modified'));}).catch(function(){return '';});};
+ get().then(function(v){ if(v){cur=v; e.textContent=v;} });
+ e.style.cursor='pointer'; e.style.textDecoration='underline';
+ e.addEventListener('click',function(){var old=e.textContent; e.textContent=(cur||'Ver.')+' · 확인 중…';
+  get().then(function(v){ if(v&&cur&&v!==cur){ e.textContent='새 버전이 있어요 · 다시 불러오는 중…'; setTimeout(function(){location.reload();},600); }
+   else { e.textContent=(cur||old)+' · 최신 버전입니다'; setTimeout(function(){e.textContent=cur||old;},3000); } });});
+}catch(_){}})();</script>
 </body>
 </html>
