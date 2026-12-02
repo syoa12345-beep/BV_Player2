@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BV YouTube Bridge</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{width:100%;height:100%}</style>
+</head><body>
+<div id="p"></div>
+<script>
+/* BV MV Player 의 유튜브 재생용 작은 페이지: 본 화면(부모)과 postMessage 로 대화함.
+   부모 -> {bvyt:1, cmd:'load'|'play'|'pause'|'seek'|'vol'|'stop', ...}
+   자식 -> {bvyt:1, ev:'frameready'|'state'|'time'|'title'|'error', ...} */
+var pl = null, apiReady = false, queue = [], timer = null, wantVol = 80, titled = '';
+function send(o){ o.bvyt = 1; try{ parent.postMessage(o, '*'); }catch(e){} }
+window.onYouTubeIframeAPIReady = function(){ apiReady = true; flush(); };
+(function(){ var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = function(){ send({ev:'error', code:'net'}); }; document.head.appendChild(s); })();
+function flush(){ var q = queue; queue = []; q.forEach(handle); }
+function create(m){
+  pl = new YT.Player('p', {
+    width:'100%', height:'100%', videoId:m.id,
+    playerVars:{ autoplay: m.autoplay ? 1 : 0, playsinline:1, rel:0, modestbranding:1, start: Math.floor(m.start || 0), origin: location.origin },
+    events:{
+      onReady:function(){ try{ pl.setVolume(wantVol); }catch(e){} startTimer(); },
+      onStateChange:function(e){ send({ev:'state', s:e.data}); sendTitle(); },
+      onError:function(e){ send({ev:'error', code:e.data}); }
+    }
+  });
+}
+function sendTitle(){
+  try{ var t = pl.getVideoData().title; if(t && t !== titled){ titled = t; send({ev:'title', title:t}); } }catch(e){}
+}
+function startTimer(){
+  if(timer) return;
+  timer = setInterval(function(){
+    try{ send({ev:'time', t:pl.getCurrentTime(), d:pl.getDuration(), s:pl.getPlayerState()}); }catch(e){}
+  }, 500);
+}
+function handle(m){
+  if(m.cmd === 'vol'){ wantVol = m.v; if(pl && pl.setVolume) try{ pl.setVolume(m.v); }catch(e){} return; }
+  if(!apiReady){ queue.push(m); return; }
+  if(m.cmd === 'load'){
+    titled = '';
+    if(!pl) create(m);
+    else if(m.autoplay) pl.loadVideoById({videoId:m.id, startSeconds:m.start || 0});
+    else pl.cueVideoById({videoId:m.id, startSeconds:m.start || 0});
+  } else if(!pl){ return; }
+  else if(m.cmd === 'play') pl.playVideo();
+  else if(m.cmd === 'pause') pl.pauseVideo();
+  else if(m.cmd === 'seek') pl.seekTo(m.t, true);
+  else if(m.cmd === 'stop') pl.stopVideo();
+}
+window.addEventListener('message', function(e){ var m = e.data; if(m && m.bvyt === 1 && m.cmd) handle(m); });
+send({ev:'frameready'});
+</script>
+</body></html>

@@ -145,6 +145,14 @@ button:active,.add:active{transform:scale(0.97)}
   border:1px solid rgba(255,255,255,0.08);
 }
 #mediaPlayer{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.yt-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:2}
+.yt-frame.hidden{display:none}
+.yt-err{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.88);color:#fff;text-align:center;padding:16px;font-size:14px;font-weight:700}
+.yt-err.show{display:flex}
+.yt-err a{color:#00f2fe;font-weight:800}
+.yt-add{display:flex;gap:8px;margin-top:10px}
+.yt-add input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#0b0d16;color:#fff;font-size:14px}
+.yt-add button{padding:11px 14px;border-radius:12px;border:0;background:#ff2d2d;color:#fff;font-weight:800;cursor:pointer;white-space:nowrap}
 .audio-visual{
   position:absolute;inset:0;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -460,6 +468,8 @@ input[type=range]{
     <div class="card">
       <div class="video-wrapper">
         <video id="mediaPlayer" crossorigin="anonymous" playsinline preload="auto"></video>
+        <iframe id="ytFrame" class="yt-frame hidden" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div id="ytErr" class="yt-err"><div id="ytErrMsg"></div><a id="ytErrLink" href="#" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 열기</a></div>
         <div class="audio-visual" id="audioVisual">
           <div class="art">♫</div>
           <div style="margin-top:12px;font-size:14px;color:var(--muted);font-weight:700;">오디오 전용 트랙 재생 중</div>
@@ -489,6 +499,7 @@ input[type=range]{
           <input id="volume" type="range" min="0" max="1" step=".01" value=".8">
         </div>
         <label class="add primary quick-add-btn" for="fileInput">＋ 내 폰에서 곡 / 영상 / ZIP 추가</label>
+        <div class="yt-add"><input id="ytUrl" type="text" inputmode="url" placeholder="유튜브 주소를 붙여 넣으세요 (youtu.be/… 또는 youtube.com/watch?v=…)" autocomplete="off"><button id="ytAdd" type="button">▶ 유튜브 추가</button></div>
       </div>
     </div>
   </section>
@@ -621,6 +632,71 @@ const VIDEO_EXT_RE = /\.(mp4|webm|mov|mkv)$/i;
 
 const $ = id => document.getElementById(id);
 const media = $('mediaPlayer');
+
+/* ===== 유튜브 트랙: 링크를 목록에 넣어 음원·영상과 같은 순서로 재생 (유튜브 공식 퍼가기 플레이어를 작은 페이지(yt.html)에 담아 postMessage 로 조작) ===== */
+let ytActive = false, ytLoaded = false, ytQueue = [], ytState = -1, ytTime = 0, ytDur = 0, ytVol = 80;
+function ytSrc(){ return (window.bvElectron && window.bvElectron.ytBase ? window.bvElectron.ytBase : '') + 'yt.html'; }
+function ytPost(m){
+ const f = $('ytFrame'); m.bvyt = 1;
+ if(!f.getAttribute('src')) f.src = ytSrc();
+ if(!ytLoaded){ ytQueue.push(m); return; }
+ try{ f.contentWindow.postMessage(m, '*'); }catch(e){}
+}
+function ytParse(str){
+ str = String(str || '').trim();
+ if(/^[\w-]{11}$/.test(str)) return str;
+ try{
+  const u = new URL(/^https?:\/\//i.test(str) ? str : 'https://' + str);
+  const h = u.hostname.replace(/^www\.|^m\./, '');
+  if(h === 'youtu.be'){ const id = u.pathname.slice(1).split('/')[0]; return /^[\w-]{11}$/.test(id) ? id : null; }
+  if(h === 'youtube.com' || h === 'music.youtube.com' || h === 'youtube-nocookie.com'){
+   const v = u.searchParams.get('v'); if(v && /^[\w-]{11}$/.test(v)) return v;
+   const m = u.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{11})/); if(m) return m[1];
+  }
+ }catch(e){}
+ return null;
+}
+function ytShowErr(id, msg){
+ $('ytErrMsg').textContent = msg; $('ytErrLink').href = 'https://www.youtube.com/watch?v=' + id; $('ytErr').classList.add('show');
+}
+function ytPlay(t, autoplay, start){
+ ytActive = true; ytState = -1; ytTime = start || 0; ytDur = 0;
+ $('ytErr').classList.remove('show'); $('ytFrame').classList.remove('hidden'); $('audioVisual').classList.add('hidden');
+ ytPost({cmd:'vol', v: ytVol}); ytPost({cmd:'load', id: t.ytId, autoplay: !!autoplay, start: start || 0});
+}
+function ytStop(){
+ if(!ytActive) return;
+ ytActive = false; ytPost({cmd:'stop'});
+ $('ytFrame').classList.add('hidden'); $('ytErr').classList.remove('show');
+}
+window.addEventListener('message', e => {
+ const m = e.data; if(!m || m.bvyt !== 1 || !m.ev) return;
+ if(e.source !== $('ytFrame').contentWindow) return;
+ if(m.ev === 'frameready'){ ytLoaded = true; const q = ytQueue; ytQueue = []; q.forEach(ytPost); return; }
+ if(!ytActive) return;
+ if(m.ev === 'time'){
+  ytTime = m.t || 0; ytDur = m.d || 0;
+  if(ytDur > 0 && !isSeeking){ seekInput.value = (ytTime / ytDur) * 1000; $('elapsed').textContent = fmt(ytTime); $('duration').textContent = fmt(ytDur); }
+  savePlaybackState(false);
+ } else if(m.ev === 'state'){
+  ytState = m.s;
+  if(m.s === 1) $('playBtn').textContent = '❚❚';
+  else if(m.s === 2 || m.s === 5) $('playBtn').textContent = '▶';
+  else if(m.s === 0){ onTrackEnded(); }
+  updateSystemPlaybackState();
+ } else if(m.ev === 'title'){
+  const t = playlist[current];
+  if(t && t.isYT && (!t.titled)){ t.name = m.title; t.titled = true; dbPutTrack(t); $('currentTitle').textContent = t.name; render(); }
+ } else if(m.ev === 'error'){
+  const t = playlist[current]; const id = t ? t.ytId : '';
+  const c = m.code;
+  const msg = (c === 101 || c === 150 || c === 153) ? '이 영상은 주인이 퍼가기(다른 곳에서 재생)를 막아 두었어요.'
+            : (c === 100) ? '영상을 찾을 수 없어요 (삭제되었거나 비공개).'
+            : (c === 'net') ? '인터넷에 연결되어 있지 않아 유튜브를 불러올 수 없어요.'
+            : '유튜브 재생 오류 (' + c + ')';
+  ytShowErr(id, msg); $('playBtn').textContent = '▶';
+ }
+});
 
 /* ===== 홈 화면 추가 시 실제 레코드판 PNG 아이콘 동적 보강 ===== */
 (function ensureMobileHomeIcon(){
@@ -782,7 +858,10 @@ async function dbPutTrack(track){
     type: track.type,
     isVideo: track.isVideo,
     fromZip: track.fromZip || '',
-    file: track.file
+    isYT: !!track.isYT,
+    ytId: track.ytId || '',
+    titled: !!track.titled,
+    file: track.file || null
    });
    tx.oncomplete = () => resolve();
    tx.onerror = () => reject(tx.error);
@@ -819,7 +898,7 @@ function savePlaybackState(immediate = false){
    const activeTrack = playlist[current] || null;
    if(activeAlbum){
     activeAlbum.lastTrackId = activeTrack ? activeTrack.id : null;
-    activeAlbum.lastTime = Number.isFinite(media.currentTime) ? media.currentTime : 0;
+    activeAlbum.lastTime = ytActive ? ytTime : (Number.isFinite(media.currentTime) ? media.currentTime : 0);
     await dbPutAlbum(activeAlbum);
    }
 
@@ -934,7 +1013,7 @@ async function switchAlbum(albumId, autoPlayFirst = false){
   savePlaybackState(true);
  }
 
- media.pause();
+ media.pause(); ytStop();
  $('playBtn').textContent = '▶';
  if(currentObjectURL){
   URL.revokeObjectURL(currentObjectURL);
@@ -1365,10 +1444,10 @@ function render(){
   const zipBadge = t.fromZip ? `<span class="zip-tag">📦 ${esc(t.fromZip)}</span>` : '';
   return `
   <div class="track ${i===current?'active':''}" data-index="${i}">
-    <div class="num">${i===current ? '▶' : (isVid ? '🎬' : '🎵')}</div>
+    <div class="num">${i===current ? '▶' : (t.isYT ? '📺' : (isVid ? '🎬' : '🎵'))}</div>
     <div style="min-width:0;">
       <div class="name">${esc(t.name)}</div>
-      <div class="meta">${zipBadge}${isVid ? '동영상 / MV' : '오디오'}</div>
+      <div class="meta">${zipBadge}${t.isYT ? 'YouTube' : (isVid ? '동영상 / MV' : '오디오')}</div>
     </div>
     <button class="remove" data-remove="${i}" title="삭제">✕</button>
   </div>`;
@@ -1459,6 +1538,18 @@ function loadTrackWithoutAutoplay(i, resumeTime = 0){
  const isVid = checkIsVideo(t);
  const curAlb = albums.find(a => a.id === activeAlbumId);
 
+ if(t.isYT){
+  if(currentObjectURL){ URL.revokeObjectURL(currentObjectURL); currentObjectURL = null; }
+  media.pause(); media.removeAttribute('src'); media.load();
+  ytPlay(t, false, resumeTime);
+  $('currentTitle').textContent = t.name;
+  $('currentMeta').textContent = (curAlb ? `[${curAlb.name}] ` : '') + (current + 1) + ' / ' + playlist.length + ' · YouTube' + (resumeTime > 1 ? ` · 이어듣기 ${fmt(resumeTime)}` : '');
+  $('typeBadge').textContent = 'YOUTUBE';
+  $('playBtn').textContent = '▶';
+  render();
+  return;
+ }
+ ytStop();
  if(isVid) $('audioVisual').classList.add('hidden');
  else $('audioVisual').classList.remove('hidden');
 
@@ -1489,6 +1580,20 @@ function playAt(i){
  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 
  const isVid = checkIsVideo(t);
+ if(t.isYT){
+  if(currentObjectURL){ URL.revokeObjectURL(currentObjectURL); currentObjectURL = null; }
+  media.pause(); media.removeAttribute('src'); media.load();
+  ytPlay(t, true, 0);
+  $('currentTitle').textContent = t.name;
+  $('currentMeta').textContent = (curAlb ? `[${curAlb.name}] ` : '') + (current + 1) + ' / ' + playlist.length + ' · YouTube';
+  $('typeBadge').textContent = 'YOUTUBE';
+  $('playBtn').textContent = '❚❚';
+  updateSystemMediaMetadata();
+  render();
+  savePlaybackState(true);
+  return;
+ }
+ ytStop();
  if(isVid){
   $('audioVisual').classList.add('hidden');
  } else {
@@ -1678,6 +1783,26 @@ function updateModeUI(){
  }
 }
 
+async function addYouTube(){
+ const inp = $('ytUrl'); const id = ytParse(inp.value);
+ if(!activeAlbumId){ $('saveStatus').textContent = '⚠ 먼저 앨범을 선택해 주세요'; return; }
+ if(!id){ $('saveStatus').textContent = '⚠ 유튜브 영상 주소를 확인해 주세요 (예: https://youtu.be/영상코드)'; return; }
+ const baseOrder = playlist.length ? Math.max(...playlist.map(t => t.order ?? 0)) + 1 : 0;
+ const hadNone = current < 0;
+ const track = { id: 'tr_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9), albumId: activeAlbumId, order: baseOrder,
+  name: 'YouTube ' + id, size: 0, type: 'youtube', isVideo: true, isYT: true, ytId: id, titled: false, fromZip: '', file: null };
+ try{  // 제목 미리 가져오기 (실패해도 재생하면서 제목이 채워짐)
+  const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id));
+  if(r.ok){ const j = await r.json(); if(j && j.title){ track.name = j.title; track.titled = true; } }
+ }catch(e){}
+ playlist.push(track); await dbPutTrack(track);
+ inp.value = '';
+ await renderAlbumTabs(); render();
+ $('saveStatus').textContent = '✓ 유튜브 추가됨 (총 ' + playlist.length + '곡)';
+ if(hadNone){ playAt(playlist.length - 1); switchMobileTab('viewPlayer'); } else savePlaybackState(true);
+}
+$('ytAdd').onclick = addYouTube;
+$('ytUrl').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); addYouTube(); } });
 $('fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
 $('drop').addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
 $('drop').addEventListener('dragleave', () => $('drop').classList.remove('over'));
@@ -1699,7 +1824,7 @@ $('list').addEventListener('click', async e => {
   if(removedTrack) await dbDeleteTrack(removedTrack.id);
 
   if(was){
-   media.pause();
+   media.pause(); ytStop();
    current = -1;
    $('currentTitle').textContent = '재생할 미디어 파일을 선택하세요';
    $('currentMeta').textContent = 'BV MV Player';
@@ -1731,6 +1856,7 @@ $('playBtn').onclick = () => {
   if(playlist.length) playAt(0);
   return;
  }
+ if(ytActive){ if(ytState === 1) ytPost({cmd:'pause'}); else ytPost({cmd:'play'}); return; }
  if(media.paused){
   media.play().then(() => $('playBtn').textContent = '❚❚');
  } else {
@@ -1740,7 +1866,8 @@ $('playBtn').onclick = () => {
 };
 
 $('prevBtn').onclick = () => {
- if(media.currentTime > 3) media.currentTime = 0;
+ if(ytActive && ytTime > 3){ ytPost({cmd:'seek', t:0}); return; }
+ if(!ytActive && media.currentTime > 3) media.currentTime = 0;
  else playAt(current < 1 ? playlist.length - 1 : current - 1);
 };
 $('nextBtn').onclick = nextTrack;
@@ -1760,7 +1887,7 @@ $('modeBtn').onclick = () => {
 };
 
 $('volume').oninput = e => {
- media.volume = +e.target.value;
+ media.volume = +e.target.value; ytVol = Math.round(+e.target.value * 100); ytPost({cmd:'vol', v: ytVol});
  savePlaybackState(false);
 };
 
@@ -1769,6 +1896,7 @@ seekInput.onmousedown = () => { isSeeking = true; };
 seekInput.ontouchstart = () => { isSeeking = true; };
 
 seekInput.oninput = e => {
+ if(ytActive){ if(ytDur > 0) $('elapsed').textContent = fmt((+e.target.value / 1000) * ytDur); return; }
  if(media.duration) {
   const targetTime = (+e.target.value / 1000) * media.duration;
   $('elapsed').textContent = fmt(targetTime);
@@ -1780,6 +1908,7 @@ seekInput.oninput = e => {
 };
 
 seekInput.onchange = e => {
+ if(ytActive){ if(ytDur > 0) ytPost({cmd:'seek', t:(+e.target.value / 1000) * ytDur}); isSeeking = false; return; }
  if(media.duration) {
   const targetTime = (+e.target.value / 1000) * media.duration;
   media.currentTime = targetTime;
@@ -1806,7 +1935,7 @@ media.ontimeupdate = () => {
 
 /* 한번듣기: 전체 곡을 한 번씩만 재생하고 마지막 곡이 끝나면 멈춘다(랜덤이면 안 들은 곡만 골라서). */
 let playedOnce = new Set();
-media.onended = () => {
+function onTrackEnded(){
  if(loopAll){
   playedOnce.clear();
   nextTrack();
@@ -1824,12 +1953,12 @@ media.onended = () => {
   playAt(nextIdx);
  } else {
   playedOnce.clear();
-  media.pause();
-  media.currentTime = 0;
+  if(ytActive){ ytPost({cmd:'pause'}); ytPost({cmd:'seek', t:0}); } else { media.pause(); media.currentTime = 0; }
   $('playBtn').textContent = '▶';
   savePlaybackState(true);
  }
-};
+}
+media.onended = () => { if(!ytActive) onTrackEnded(); };
 
 media.onplay = () => {
  $('playBtn').textContent = '❚❚';
@@ -1967,6 +2096,7 @@ async function saveSounds(all){
  try{
   for(let k=0;k<idx.length;k++){
    const t = playlist[idx[k]];
+   if(t.isYT || !t.file) continue;  // 유튜브 곡은 소리 파일로 저장할 수 없음
    $('saveStatus').textContent = 'WAV 변환 중… ('+(k+1)+'/'+idx.length+')';
    const out = await renderWithFx(t.file, fx);
    download(wavBlob(out), saveName(t));
