@@ -2095,5 +2095,24 @@ $('saveAllSound').onclick = () => saveSounds(true);
    var r=await window.bvElectron.checkUpdate();
    e.textContent=r.state==='latest'?base+' · 최신 버전입니다':r.state==='downloading'?base+' · 새 버전 '+(r.version||'')+' 받는 중…':r.state==='dev'?base+' · 설치된 앱에서만 확인돼요':base+' · 확인 실패';
    setTimeout(function(){e.textContent=base;},5000);});}}}catch(_){}})();</script>
+<script>
+(function(){
+ var t=null;
+ async function reroute(){
+  try{
+   if(typeof audioCtx!=='undefined'&&audioCtx){
+    if(audioCtx.setSinkId){ try{ await audioCtx.setSinkId(''); }catch(e){} }
+    if(audioCtx.state!=='running'){ try{ await audioCtx.resume(); }catch(e){} }
+   }
+   if(typeof media!=='undefined'&&media&&media.setSinkId){ try{ await media.setSinkId(''); }catch(e){} }
+  }catch(e){}
+ }
+ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener){
+  navigator.mediaDevices.addEventListener('devicechange',function(){ clearTimeout(t); t=setTimeout(reroute,400); });
+ }
+ document.addEventListener('visibilitychange',function(){ if(!document.hidden) reroute(); });
+ window.addEventListener('focus',function(){ reroute(); });
+})();
+</script>
 </body>
 </html>
