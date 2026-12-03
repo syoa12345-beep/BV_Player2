@@ -17,9 +17,8 @@ img{width:96px;height:96px;border-radius:22px}
 h1{margin:16px 0 6px;font-size:26px}
 p.sub{margin:0 0 24px;color:#9ba5bd}
 a.btn{display:block;padding:22px 16px;min-height:68px;border-radius:16px;font-size:21px;font-weight:700;text-decoration:none;color:#0b0d16;background:linear-gradient(90deg,#a78bfa,#00f2fe)}
-.mob{display:block;margin-top:12px;padding:38px 8px;min-height:112px;border-radius:22px;font-size:clamp(18px,5.6vw,27px);white-space:nowrap;line-height:1.3;text-align:center;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(90deg,#ff4d6d,#ff8a3d);border:0;width:100%;cursor:pointer;font-family:inherit}
-#mhelp{display:none;margin-top:12px;padding:14px;border-radius:12px;background:#1a2140;color:#cfd6ea;text-align:left;font-size:14px;line-height:1.7}
-a.web{display:block;margin-top:12px;padding:13px;border-radius:14px;border:1px solid #283250;color:#cfd6ea;text-decoration:none}
+a.btn.web{display:flex;align-items:center;justify-content:center;margin-top:12px;color:#fff;background:linear-gradient(90deg,#ff4d6d,#ff8a3d);font-size:clamp(17px,5vw,21px)}
+a.btn:first-of-type{display:flex;align-items:center;justify-content:center}
 ol{text-align:left;margin:26px 0 0;padding-left:22px;color:#cfd6ea;line-height:1.8;font-size:15px}
 small{display:block;margin-top:18px;color:#7f89a3;line-height:1.6}
 </style>
@@ -35,8 +34,7 @@ small{display:block;margin-top:18px;color:#7f89a3;line-height:1.6}
   <h1>BV MV Player</h1>
   <p class="sub">높은 음질로 좋은 음악 감상 · 스마트폰 / PC 설치</p>
   <a class="btn" href="https://github.com/syoa12345-beep/BV_Player2/releases/latest/download/BV_MV_Player_Setup.exe">Windows용 다운로드 (.exe)</a>
-  <a class="mob" id="mi" href="phone.html">스마트폰 / 태블릿에 설치</a>
-  <a class="web" href="BV_MV_Player.html">설치 없이 웹에서 바로 사용하기</a>
+  <a class="btn web" id="web" href="BV_MV_Player.html">설치 없이 웹에서 바로 사용하기</a>
   <ol>
     <li>위 버튼으로 <b>BV_MV_Player_Setup.exe</b>를 내려받습니다.</li>
     <li>파일을 실행합니다. "Windows의 PC 보호" 창이 뜨면 <b>추가 정보 → 실행</b>을 누릅니다.</li>
@@ -47,20 +45,10 @@ small{display:block;margin-top:18px;color:#7f89a3;line-height:1.6}
 </div>
 <script>
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-(function(){ // 폰/태블릿이면 설치 버튼을 맨 위로
+(function(){ // 폰/태블릿이면 웹에서 바로 쓰기 버튼을 맨 위로
   if(!/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)) return;
-  const mi=document.getElementById('mi'),w=document.querySelector('a.btn');
-  mi.style.marginTop='0'; mi.style.marginBottom='12px'; w.parentNode.insertBefore(mi,w);
-})();
-(function(){ // 안드로이드: 누르면 크롬(브라우저 선택창)으로 설치 안내 페이지를 연다. 안 열리면 이 화면에서 그대로 이동
-  const mi=document.getElementById('mi');
-  if(!/android/i.test(navigator.userAgent)) return;
-  mi.addEventListener('click',e=>{
-    e.preventDefault();
-    const base=location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'');
-    location.href='intent://'+base.replace(/^https?:\/\//,'')+'phone.html?c=1#Intent;scheme=https;package=com.android.chrome;end';
-    setTimeout(()=>{ if(document.visibilityState==='visible') location.href='phone.html?c=1'; },1500);
-  });
+  const web=document.getElementById('web'),w=document.querySelector('a.btn');
+  web.style.marginTop='0'; web.style.marginBottom='12px'; w.parentNode.insertBefore(web,w);
 })();
 </script>
 </body>
