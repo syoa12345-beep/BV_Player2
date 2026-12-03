@@ -59,6 +59,18 @@ code{display:block;margin-top:8px;padding:12px;border-radius:10px;background:#05
 .vids h3{max-width:none;margin-top:0;text-align:center}
 }
 .ytc{display:block;position:relative;max-width:300px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid #253247}.ytc img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.ytc span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:38px;border-radius:10px;background:#e62117;color:#fff;font-size:18px;line-height:38px;text-align:center}
+/* PC: 두 칸 배치 */
+@media(min-width:1000px){
+.wrap{width:min(1600px,calc(100% - 48px))}
+main.wrap{column-count:2;column-gap:20px}
+main.wrap>*{break-inside:avoid}
+main.wrap>div,main.wrap>.subhero{column-span:all}
+main.wrap>.subhero{margin:8px 0 20px;padding:22px 20px}
+.subhero img{width:84px;height:84px}
+.subhero h1{font-size:38px;margin:4px 0}
+.panel{display:inline-block;width:100%;padding:22px 20px}
+.panel ol,.panel ul.lines{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:24px}
+}
 </style>
 </head>
 <body>
