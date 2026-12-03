@@ -50,6 +50,15 @@ code{display:block;margin-top:8px;padding:12px;border-radius:10px;background:#05
 .panel .note,.panel small{max-width:600px;margin-left:auto;margin-right:auto;text-align:left}
 .panel ul.features{text-align:left}
 .panel #msg{text-align:center}
+/* 넓은 화면: 옆으로 펼치기 */
+@media(min-width:900px){
+.wrap{width:min(1400px,calc(100% - 64px))}
+.panel ol,.panel ul.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));column-gap:32px;max-width:none}
+.panel .note,.panel small{max-width:none;text-align:center}
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.vids h3{max-width:none;margin-top:0;text-align:center}
+}
+.ytc{display:block;position:relative;max-width:300px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid #253247}.ytc img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.ytc span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:38px;border-radius:10px;background:#e62117;color:#fff;font-size:18px;line-height:38px;text-align:center}
 </style>
 </head>
 <body>
@@ -59,7 +68,7 @@ code{display:block;margin-top:8px;padding:12px;border-radius:10px;background:#05
   </div>
 
   <button class="big" id="ib">앱 설치하기</button>
-<div id="msg" class="note" style="text-align:center;margin-top:12px"></div><a class="ghost" href="./">← PC 다운로드 화면</a></section><section class="panel"><h2>설명 동영상</h2><iframe src="https://www.youtube-nocookie.com/embed/adHVan1lYEE" title="BV Player 설명 동영상" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px"></iframe><a class="ghost" href="https://youtu.be/adHVan1lYEE" target="_blank" rel="noopener" style="margin-top:12px">유튜브에서 보기 ↗</a></section><section class="panel"><h2>주요 기능</h2><ul class="features"><li>음원·영상 파일 재생 (MP3·WAV·FLAC·M4A·MP4·MKV 등)</li><li>기억 앨범: 앨범마다 곡 목록과 듣던 위치 저장</li><li>ZIP 파일과 유튜브 주소 추가</li><li>저음강화·3D 입체음향</li><li>10밴드 이퀄라이저</li><li>바꾼 소리 그대로 WAV로 저장</li></ul></section><section class="panel"><h2>설치 방법</h2><h3>📱 안드로이드 (크롬)</h3>
+<div id="msg" class="note" style="text-align:center;margin-top:12px"></div><a class="ghost" href="./">← PC 다운로드 화면</a></section><section class="panel"><h2>설명 동영상</h2><a class="ytc" href="https://www.youtube.com/watch?v=adHVan1lYEE" target="_blank" rel="noopener" onclick="var w=window.open(this.href,'bvvideo','width=960,height=620');if(w){w.opener=null;return false}" aria-label="BV Player 설명 동영상 새 창에서 재생"><img src="https://i.ytimg.com/vi/adHVan1lYEE/hqdefault.jpg" alt="BV Player 설명 동영상" loading="lazy"><span>▶</span></a></section><section class="panel"><h2>주요 기능</h2><ul class="features"><li>음원·영상 파일 재생 (MP3·WAV·FLAC·M4A·MP4·MKV 등)</li><li>기억 앨범: 앨범마다 곡 목록과 듣던 위치 저장</li><li>ZIP 파일과 유튜브 주소 추가</li><li>저음강화·3D 입체음향</li><li>10밴드 이퀄라이저</li><li>바꾼 소리 그대로 WAV로 저장</li></ul></section><section class="panel"><h2>설치 방법</h2><h3>📱 안드로이드 (크롬)</h3>
   <ol>
     <li>위의 <b>앱 설치하기</b> 버튼을 누릅니다.</li>
     <li>"설치" 창이 뜨면 <b>설치</b>를 누릅니다.</li>
