@@ -132,5 +132,17 @@ document.getElementById('oc').onclick=()=>{
 };
 document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);alert('주소를 복사했어요. 크롬을 열고 주소창에 붙여넣기 하세요.');}catch(e){prompt('이 주소를 복사해서 크롬에 붙여넣으세요',url);}};
 </script>
-</body>
+<script>
+/* 카카오톡·삼성 인터넷으로 들어오면 크롬으로 넘겨 줍니다 */
+(function(){
+  const ua=navigator.userAgent,kakao=/KAKAOTALK/i.test(ua),android=/Android/i.test(ua),samsung=/SamsungBrowser/i.test(ua);
+  if(!(kakao||(android&&samsung))||location.pathname.endsWith('admin.html'))return;
+  const outer='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+  const chrome='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
+  const btn='display:inline-block;margin-top:8px;padding:10px 18px;border-radius:999px;background:#1a1200;color:#fff;text-decoration:none';
+  const head=kakao?'카카오톡에서는 다운로드가 되지 않습니다.':'삼성 인터넷에서는 홈 화면에 아이콘이 안 생길 수 있습니다.';
+  const link=android?`<a href="${chrome}" style="${btn}">크롬으로 열기</a>`+(kakao?`<br><a href="${outer}" style="display:inline-block;margin-top:8px;font-size:13px;color:#1a1200">크롬이 없으면 여기를 누르세요</a>`:''):`<a href="${outer}" style="${btn}">인터넷 브라우저로 열기</a>`;
+  document.body.insertAdjacentHTML('afterbegin',`<div style="position:sticky;top:0;z-index:9999;background:#ffd33d;color:#1a1200;text-align:center;padding:12px;font-weight:800;line-height:1.5;word-break:keep-all">${head}<br>${link}</div>`);
+})();
+</script></body>
 </html>
