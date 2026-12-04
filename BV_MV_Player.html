@@ -2239,5 +2239,15 @@ $('saveAllSound').onclick = () => saveSounds(true);
   get().then(function(v){ if(v&&cur&&v.l!==cur.l){ e.textContent='새 버전! 불러오는 중…'; setTimeout(function(){location.reload();},600); }
    else { e.textContent=(cur?cur.l:'')+' · 최신'; setTimeout(function(){e.textContent=cur?cur.s:'';},3000); } });});
 }catch(_){}})();</script>
+<script>
+/* BV KOREA 옆 주소 복사 버튼 */
+(function(){
+  const brand=document.querySelector('a[href="https://syoa12345-beep.github.io/BV-KOREA-Website/"][style*="letter-spacing"]');if(!brand)return;
+  const b=document.createElement('button');b.type='button';b.textContent='🔗 주소 복사';b.setAttribute('data-copy-url','');
+  b.style.cssText='margin:0 auto 0 12px;padding:6px 12px;border-radius:999px;border:1px solid #3a4a66;background:#172033;color:#edf3fb;font-size:12px;font-weight:700;letter-spacing:0;cursor:pointer;white-space:nowrap;vertical-align:middle';
+  b.onclick=async()=>{const u=location.href;try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){prompt('아래 주소를 길게 눌러 복사하세요',u);return}}b.textContent='✔ 복사됨';setTimeout(()=>b.textContent='🔗 주소 복사',1500)};
+  brand.insertAdjacentElement('afterend',b);
+})();
+</script>
 </body>
 </html>
